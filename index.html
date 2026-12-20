@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alina · Homework 7: A Busy School Day in London</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wine: #5C1E2E;
+    --wine-light: #7A2B3F;
+    --gold: #B8873A;
+    --gold-soft: #EFE3CE;
+    --bg: #F3E8E2;
+    --card: #FDF9F6;
+    --ink: #2A1D21;
+    --muted: #6B575D;
+    --green: #3D6B52;
+    --green-bg: #E6F2EC;
+    --red: #9B2E22;
+    --red-bg: #FBE9E7;
+    --border: #E5D6CE;
+    --shadow: 0 10px 30px rgba(92, 30, 46, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.55;
+    padding-bottom: 50px;
+  }
+  h1, h2, h3 { font-family: 'Lora', Georgia, serif; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(253, 249, 246, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge-pill {
+    background: var(--wine); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px;
+  }
+  .hw-name { font-weight: 700; font-size: 14px; color: var(--wine); }
+  .controls-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .score-pill {
+    background: var(--gold-soft); color: var(--wine); font-weight: 800; font-size: 13px;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(184,135,58,0.35);
+  }
+  .voice-select {
+    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--ink);
+    background: #fff; border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 10px; max-width: 175px; cursor: pointer;
+  }
+
+  .wrap { max-width: 860px; margin: 22px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
+  }
+  .task-tag {
+    display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--gold); margin-bottom: 6px;
+  }
+  h1 { font-size: 26px; color: var(--wine); margin-bottom: 6px; }
+  h2 { font-size: 21px; color: var(--wine); margin-bottom: 8px; }
+  p.lead { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
+
+  .btn {
+    font-family: inherit; font-weight: 700; font-size: 14px;
+    padding: 9px 16px; border-radius: 12px; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; transition: all 0.18s;
+  }
+  .btn-primary { background: var(--wine); color: #fff; }
+  .btn-primary:hover { background: var(--wine-light); }
+  .btn-soft { background: var(--gold-soft); color: var(--wine); }
+  .btn-soft:hover { background: #E7D5B8; }
+  .btn-outline { background: #fff; color: var(--wine); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--wine); }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 9px; }
+
+  /* Matching */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-btn {
+    font-family: inherit; font-size: 14px; font-weight: 600; text-align: left;
+    background: #fff; color: var(--ink); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 11px 14px; cursor: pointer; transition: all 0.15s;
+  }
+  .match-btn:hover:not(:disabled) { border-color: var(--wine); }
+  .match-btn.selected { border-color: var(--gold); background: var(--gold-soft); color: var(--wine); }
+  .match-btn.matched { background: var(--green-bg); border-color: var(--green); color: var(--green); pointer-events: none; }
+  .match-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  /* Audio & Transcript */
+  .audio-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .transcript-box {
+    display: none; background: #fff; border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 14px; font-size: 14px; color: var(--ink);
+  }
+  .transcript-box.open { display: block; }
+
+  /* Questions */
+  .q-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px;
+  }
+  .q-prompt { font-weight: 700; font-size: 14.5px; margin-bottom: 10px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt-btn {
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    background: var(--card); color: var(--ink); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 8px 14px; cursor: pointer; transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--wine); background: #fff; }
+  .opt-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .opt-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .fb { font-size: 13px; font-weight: 700; margin-top: 8px; min-height: 18px; }
+  .fb.ok { color: var(--green); }
+  .fb.no { color: var(--red); }
+
+  /* Tiles */
+  .tile-zone {
+    min-height: 44px; padding: 8px; border-radius: 12px; border: 1.5px dashed var(--gold);
+    background: var(--card); display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px;
+  }
+  .tile-bank { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .tile {
+    font-family: inherit; font-weight: 700; font-size: 13.5px;
+    background: #fff; color: var(--wine); border: 1.5px solid var(--border);
+    border-radius: 9px; padding: 6px 12px; cursor: pointer;
+  }
+  .tile:hover { border-color: var(--wine); }
+  .tile.used { opacity: 0.35; pointer-events: none; }
+
+  /* Mood & Submit */
+  .mood-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+  .mood-btn {
+    font-family: inherit; font-weight: 700; font-size: 14px;
+    background: #fff; color: var(--ink); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 10px 16px; cursor: pointer; transition: all 0.15s;
+  }
+  .mood-btn.active { background: var(--gold-soft); border-color: var(--gold); color: var(--wine); }
+  .submit-status { margin-top: 12px; font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="badge-pill">ALINA · HOMEWORK 7</span>
+    <span class="hw-name">Homework 7: A Busy School Day in London</span>
+  </div>
+  <div class="controls-bar">
+    <select id="voiceSelect" class="voice-select" title="English Voice"></select>
+    <span class="score-pill">⭐ Score: <span id="scoreVal">0</span> / <span id="maxScoreVal">0</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <span class="task-tag">Interactive Homework · Tap Only</span>
+    <h1>Homework 7: A Busy School Day in London</h1>
+    <p class="lead">Hi Alina! Complete all 5 interactive tasks by tapping the answers, choose your mood at the bottom, and send your result to your teacher.</p>
+  </section>
+
+  
+    <section class="card">
+      <span class="task-tag">Task 1 · Vocabulary Matching</span>
+      <h2>Match the Words & Meanings</h2>
+      <p class="lead">Tap a word on the left (listen to it!), then tap its matching meaning on the right.</p>
+      <div class="match-grid">
+        <div class="match-col"><button type="button" class="match-btn match-left" data-word="timetable" onclick="pickLeft(this, '1')">🗓️ timetable</button><button type="button" class="match-btn match-left" data-word="Science" onclick="pickLeft(this, '2')">🔬 Science</button><button type="button" class="match-btn match-left" data-word="Geography" onclick="pickLeft(this, '3')">🌍 Geography</button><button type="button" class="match-btn match-left" data-word="pack a bag" onclick="pickLeft(this, '4')">🎒 pack a bag</button><button type="button" class="match-btn match-left" data-word="lunch break" onclick="pickLeft(this, '5')">🥪 lunch break</button><button type="button" class="match-btn match-left" data-word="homework" onclick="pickLeft(this, '6')">📚 homework</button></div>
+        <div class="match-col"><button type="button" class="match-btn" onclick="pickRight(this, '3')">The study of countries, maps, and rivers</button><button type="button" class="match-btn" onclick="pickRight(this, '1')">A list showing the times of school lessons</button><button type="button" class="match-btn" onclick="pickRight(this, '5')">Free time at school to eat lunch</button><button type="button" class="match-btn" onclick="pickRight(this, '2')">The subject about nature and experiments</button><button type="button" class="match-btn" onclick="pickRight(this, '6')">School tasks that you do at home</button><button type="button" class="match-btn" onclick="pickRight(this, '4')">Put books and notebooks into a backpack</button></div>
+      </div>
+      <div class="fb" id="matchFb"></div>
+    </section>
+    <section class="card">
+      <span class="task-tag">Task 2 · Listening</span>
+      <h2>Listen to Leo's Wednesday</h2>
+      <p class="lead">Listen first without opening the text, then tap the correct answers.</p>
+      <div class="audio-bar">
+        <button type="button" class="btn btn-primary btn-sm" onclick="speakText('On Wednesday, Leo wakes up at seven o\'clock. He eats cereal and packs his school bag. His first lesson is Geography at quarter to nine. Leo likes Geography, but he doesn\'t like Art. After lunch break, Leo has Science. He does his homework at four thirty and then plays football.', 0.88)">▶ Play Audio</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="speakText('On Wednesday, Leo wakes up at seven o\'clock. He eats cereal and packs his school bag. His first lesson is Geography at quarter to nine. Leo likes Geography, but he doesn\'t like Art. After lunch break, Leo has Science. He does his homework at four thirty and then plays football.', 0.68)">🐢 Slow</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleTranscript('hw7_tr', this)">👁 Show transcript</button>
+      </div>
+      <div class="transcript-box" id="hw7_tr">On Wednesday, Leo wakes up at seven o'clock. He eats cereal and packs his school bag. His first lesson is Geography at quarter to nine. Leo likes Geography, but he doesn't like Art. After lunch break, Leo has Science. He does his homework at four thirty and then plays football.</div>
+      
+        <div class="q-item">
+          <div class="q-prompt">1. What time does Leo wake up on Wednesday?</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_0', 'ex2', this, true, 'Leo wakes up at seven o\'clock.')">At 7:00</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_0', 'ex2', this, false, 'Leo wakes up at seven o\'clock.')">At 7:30</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_0', 'ex2', this, false, 'Leo wakes up at seven o\'clock.')">At 8:45</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">2. Which subject does Leo NOT like?</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_1', 'ex2', this, false, 'He doesn\'t like Art.')">Geography</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_1', 'ex2', this, true, 'He doesn\'t like Art.')">Art</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_1', 'ex2', this, false, 'He doesn\'t like Art.')">Science</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">3. What does Leo have after lunch break?</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_2', 'ex2', this, false, 'After lunch break, Leo has Science.')">Maths</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_2', 'ex2', this, true, 'After lunch break, Leo has Science.')">Science</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_l_2', 'ex2', this, false, 'After lunch break, Leo has Science.')">Football</button></div>
+          <div class="fb"></div>
+        </div>
+    </section>
+    <section class="card">
+      <span class="task-tag">Task 3 · Grammar Choice</span>
+      <h2>Present Simple (+ and –)</h2>
+      <p class="lead">Tap the correct verb form.</p>
+      
+        <div class="q-item">
+          <div class="q-prompt">1. Emma ___ up at half past seven.</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_0', 'ex3', this, false, 'Emma = she → wakes.')">wake</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_0', 'ex3', this, true, 'Emma = she → wakes.')">wakes</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_0', 'ex3', this, false, 'Emma = she → wakes.')">waking</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">2. We ___ our bags in the evening.</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_1', 'ex3', this, true, 'With \'we\', use the base verb \'pack\'.')">pack</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_1', 'ex3', this, false, 'With \'we\', use the base verb \'pack\'.')">packs</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_1', 'ex3', this, false, 'With \'we\', use the base verb \'pack\'.')">packing</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">3. Leo ___ have Art on Monday.</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_2', 'ex3', this, false, 'Leo = he → doesn\'t.')">don't</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_2', 'ex3', this, true, 'Leo = he → doesn\'t.')">doesn't</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_2', 'ex3', this, false, 'Leo = he → doesn\'t.')">isn't</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">4. My sister ___ Geography on Friday.</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_3', 'ex3', this, false, 'My sister = she → has.')">have</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_3', 'ex3', this, true, 'My sister = she → has.')">has</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_g_3', 'ex3', this, false, 'My sister = she → has.')">haves</button></div>
+          <div class="fb"></div>
+        </div>
+    </section>
+    <section class="card">
+      <span class="task-tag">Task 4 · Word Order</span>
+      <h2>Tap to Build Sentences</h2>
+      <p class="lead">Tap the tiles in the right order.</p>
+      
+        <div class="q-item">
+          <div class="q-prompt">1. Build a sentence about Emma:</div>
+          <div class="tile-zone" id="zone-hw7_t_0"></div>
+          <div class="tile-bank"><button type="button" class="tile" data-tile-bank="hw7_t_0-0" onclick="pickTile('hw7_t_0', 0, 'at', this)">at</button><button type="button" class="tile" data-tile-bank="hw7_t_0-1" onclick="pickTile('hw7_t_0', 1, 'wakes up', this)">wakes up</button><button type="button" class="tile" data-tile-bank="hw7_t_0-2" onclick="pickTile('hw7_t_0', 2, 'seven.', this)">seven.</button><button type="button" class="tile" data-tile-bank="hw7_t_0-3" onclick="pickTile('hw7_t_0', 3, 'Emma', this)">Emma</button></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTiles('hw7_t_0', 'ex4', 'Emma wakes up at seven.')">Check</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetTiles('hw7_t_0')">Reset</button>
+          </div>
+          <div class="fb" id="tfb-hw7_t_0"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">2. Build a negative sentence:</div>
+          <div class="tile-zone" id="zone-hw7_t_1"></div>
+          <div class="tile-bank"><button type="button" class="tile" data-tile-bank="hw7_t_1-0" onclick="pickTile('hw7_t_1', 0, 'doesn\'t', this)">doesn't</button><button type="button" class="tile" data-tile-bank="hw7_t_1-1" onclick="pickTile('hw7_t_1', 1, 'early', this)">early</button><button type="button" class="tile" data-tile-bank="hw7_t_1-2" onclick="pickTile('hw7_t_1', 2, 'like', this)">like</button><button type="button" class="tile" data-tile-bank="hw7_t_1-3" onclick="pickTile('hw7_t_1', 3, 'She', this)">She</button><button type="button" class="tile" data-tile-bank="hw7_t_1-4" onclick="pickTile('hw7_t_1', 4, 'Maths.', this)">Maths.</button></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTiles('hw7_t_1', 'ex4', 'She doesn\'t like early Maths.')">Check</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetTiles('hw7_t_1')">Reset</button>
+          </div>
+          <div class="fb" id="tfb-hw7_t_1"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">3. Build a sentence about homework:</div>
+          <div class="tile-zone" id="zone-hw7_t_2"></div>
+          <div class="tile-bank"><button type="button" class="tile" data-tile-bank="hw7_t_2-0" onclick="pickTile('hw7_t_2', 0, 'homework', this)">homework</button><button type="button" class="tile" data-tile-bank="hw7_t_2-1" onclick="pickTile('hw7_t_2', 1, 'do', this)">do</button><button type="button" class="tile" data-tile-bank="hw7_t_2-2" onclick="pickTile('hw7_t_2', 2, 'We', this)">We</button><button type="button" class="tile" data-tile-bank="hw7_t_2-3" onclick="pickTile('hw7_t_2', 3, 'after', this)">after</button><button type="button" class="tile" data-tile-bank="hw7_t_2-4" onclick="pickTile('hw7_t_2', 4, 'school.', this)">school.</button></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTiles('hw7_t_2', 'ex4', 'We do homework after school.')">Check</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetTiles('hw7_t_2')">Reset</button>
+          </div>
+          <div class="fb" id="tfb-hw7_t_2"></div>
+        </div>
+    </section>
+    <section class="card">
+      <span class="task-tag">Task 5 · Right or Mistake?</span>
+      <h2>Spot the Grammar Trap!</h2>
+      <p class="lead">Decide if each sentence is correct or has a mistake.</p>
+      
+        <div class="q-item">
+          <div class="q-prompt">1. “Leo doesn't likes homework.”</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_tf_0', 'ex5', this, false, 'After \'doesn\'t\', use \'like\' without -s.')">Correct</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_tf_0', 'ex5', this, true, 'After \'doesn\'t\', use \'like\' without -s.')">Mistake</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">2. “Emma loves Art class.”</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_tf_1', 'ex5', this, true, 'Emma = she → loves is right!')">Correct</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_tf_1', 'ex5', this, false, 'Emma = she → loves is right!')">Mistake</button></div>
+          <div class="fb"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">3. “They doesn't walk to school.”</div>
+          <div class="opts"><button type="button" class="opt-btn" onclick="checkChoice('hw7_tf_2', 'ex5', this, false, 'With \'they\', use \'don\'t\'.')">Correct</button><button type="button" class="opt-btn" onclick="checkChoice('hw7_tf_2', 'ex5', this, true, 'With \'they\', use \'don\'t\'.')">Mistake</button></div>
+          <div class="fb"></div>
+        </div>
+    </section>
+
+  <section class="card" id="submitCard">
+    <span class="task-tag">Finish & Send</span>
+    <h2>How did you feel about this homework?</h2>
+    <p class="lead">Tap one mood and click <strong>Send to Teacher</strong>.</p>
+    <div class="mood-row" id="moodRow">
+      <button type="button" class="mood-btn" onclick="pickMood(this, 'Easy & fun!')">😄 Easy & fun!</button>
+      <button type="button" class="mood-btn" onclick="pickMood(this, 'Good, I learned a lot')">🙂 Good, I learned a lot</button>
+      <button type="button" class="mood-btn" onclick="pickMood(this, 'A bit tricky')">🤔 A bit tricky</button>
+      <button type="button" class="mood-btn" onclick="pickMood(this, 'Need help in class')">😅 Need help in class</button>
+    </div>
+    <button type="button" class="btn btn-primary" id="sendBtn" onclick="submitHomework()">📨 Send to Teacher</button>
+    <div class="submit-status" id="submitStatus"></div>
+  </section>
+</main>
+
+<script>
+const HW_META = {"homeworkName": "Lesson 7 Homework: A Busy School Day in London", "exMax": {"ex1": 30, "ex2": 30, "ex3": 40, "ex4": 30, "ex5": 30}};
+const exScores = { ex1: 0, ex2: 0, ex3: 0, ex4: 0, ex5: 0 };
+const exMax = HW_META.exMax;
+const totalMax = Object.values(exMax).reduce((a, b) => a + b, 0);
+document.getElementById('maxScoreVal').textContent = totalMax;
+
+const answered = new Set();
+let selectedMood = 'Not selected';
+let voices = [];
+let voiceA = null;
+
+function loadVoices() {
+  const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  const eng = all.filter(v => /^(en|en[-_])/i.test(v.lang) && !/ru|russian/i.test(v.name));
+  const preferred = [
+    'Google UK English Female', 'Google UK English Male',
+    'Microsoft Libby', 'Microsoft Sonia', 'Microsoft Ryan',
+    'Daniel', 'Serena', 'Martha', 'Google US English',
+    'Microsoft Aria', 'Microsoft Jenny', 'Samantha'
+  ];
+  eng.sort((a, b) => {
+    const ia = preferred.findIndex(p => a.name.includes(p));
+    const ib = preferred.findIndex(p => b.name.includes(p));
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
+  voices = eng;
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  if (!voices.length) {
+    const opt = document.createElement('option');
+    opt.textContent = 'Default English Voice';
+    sel.appendChild(opt);
+    return;
+  }
+  voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+  voiceA = voices[0];
+  sel.onchange = () => { voiceA = voices[Number(sel.value)] || voices[0]; };
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speakText(text, rate = 0.88) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = rate;
+  if (voiceA) u.voice = voiceA;
+  window.speechSynthesis.speak(u);
+}
+
+function addScore(key, exKey, pts) {
+  if (!answered.has(key)) {
+    answered.add(key);
+    exScores[exKey] += pts;
+    const total = Object.values(exScores).reduce((a, b) => a + b, 0);
+    document.getElementById('scoreVal').textContent = total;
+  }
+}
+
+function toggleTranscript(boxId, btn) {
+  const el = document.getElementById(boxId);
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? '🙈 Hide transcript' : '👁 Show transcript';
+}
+
+/* Matching */
+let selLeft = null;
+function pickLeft(btn, id) {
+  document.querySelectorAll('.match-left').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selLeft = { btn, id };
+  speakText(btn.dataset.word, 0.88);
+}
+function pickRight(btn, id) {
+  if (!selLeft) return;
+  const fb = document.getElementById('matchFb');
+  if (selLeft.id === id) {
+    selLeft.btn.classList.remove('selected');
+    selLeft.btn.classList.add('matched');
+    btn.classList.add('matched');
+    fb.className = 'fb ok';
+    fb.textContent = '✓ Great match!';
+    addScore('m-' + id, 'ex1', 5);
+    selLeft = null;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'fb no';
+    fb.textContent = '✗ Try another pair!';
+    setTimeout(() => btn.classList.remove('wrong'), 600);
+  }
+}
+
+/* Multiple choice & True/False */
+function checkChoice(qId, exKey, btn, isCorrect, explain) {
+  const parent = btn.closest('.q-item');
+  const fb = parent.querySelector('.fb');
+  if (isCorrect) {
+    btn.classList.add('correct');
+    parent.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    fb.className = 'fb ok';
+    fb.textContent = '✓ Great! ' + explain;
+    addScore(qId, exKey, 10);
+  } else {
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    fb.className = 'fb no';
+    fb.textContent = '✗ Try another option!';
+  }
+}
+
+/* Word Tiles */
+const tileState = {};
+function pickTile(id, idx, word, btn) {
+  if (!tileState[id]) tileState[id] = [];
+  tileState[id].push({ idx, word });
+  btn.classList.add('used');
+  renderTiles(id);
+}
+function removeTile(id, pos) {
+  const removed = tileState[id].splice(pos, 1)[0];
+  const bankBtn = document.querySelector(`[data-tile-bank="${id}-${removed.idx}"]`);
+  if (bankBtn) bankBtn.classList.remove('used');
+  renderTiles(id);
+}
+function renderTiles(id) {
+  const zone = document.getElementById('zone-' + id);
+  zone.innerHTML = '';
+  (tileState[id] || []).forEach((item, pos) => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.textContent = item.word;
+    b.onclick = () => removeTile(id, pos);
+    zone.appendChild(b);
+  });
+}
+function checkTiles(id, exKey, target) {
+  const built = (tileState[id] || []).map(x => x.word).join(' ').trim();
+  const fb = document.getElementById('tfb-' + id);
+  if (built.toLowerCase() === target.toLowerCase()) {
+    fb.className = 'fb ok';
+    fb.textContent = '✓ Perfect: "' + target + '"';
+    addScore('tile-' + id, exKey, 10);
+    speakText(target, 0.88);
+  } else {
+    fb.className = 'fb no';
+    fb.textContent = '✗ Not quite yet. Tap words to remove and try again!';
+  }
+}
+function resetTiles(id) {
+  tileState[id] = [];
+  document.querySelectorAll(`[data-tile-bank^="${id}-"]`).forEach(b => b.classList.remove('used'));
+  renderTiles(id);
+  document.getElementById('tfb-' + id).textContent = '';
+}
+
+/* Mood & Formspree Submit */
+function pickMood(btn, mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedMood = mood;
+}
+
+async function submitHomework() {
+  const btn = document.getElementById('sendBtn');
+  const st = document.getElementById('submitStatus');
+  const total = Object.values(exScores).reduce((a, b) => a + b, 0);
+  btn.disabled = true;
+  st.style.color = 'var(--muted)';
+  st.textContent = 'Sending your homework...';
+
+  const data = new FormData();
+  data.append('student', 'Alina');
+  data.append('homework', HW_META.homeworkName);
+  data.append('score', `${total} / ${totalMax}`);
+  data.append('mood', selectedMood);
+  data.append('ex1_vocabulary_matching', `${exScores.ex1} / ${exMax.ex1}`);
+  data.append('ex2_listening', `${exScores.ex2} / ${exMax.ex2}`);
+  data.append('ex3_grammar_choice', `${exScores.ex3} / ${exMax.ex3}`);
+  data.append('ex4_word_order', `${exScores.ex4} / ${exMax.ex4}`);
+  data.append('ex5_right_or_mistake', `${exScores.ex5} / ${exMax.ex5}`);
+
+  try {
+    const res = await fetch('https://formspree.io/f/xqpqnvkk', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: data
+    });
+    if (res.ok) {
+      st.style.color = 'var(--green)';
+      st.textContent = '✓ Sent! Great job, Alina! Your teacher has received your score.';
+    } else {
+      throw new Error('Server error');
+    }
+  } catch (err) {
+    btn.disabled = false;
+    st.style.color = 'var(--red)';
+    st.textContent = '✗ Could not send right now. Please check your internet connection and try again.';
+  }
+}
+</script>
+</body>
+</html>
